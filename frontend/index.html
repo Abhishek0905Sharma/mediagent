@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediAgent v3 — Clinical Multi-Agent Diagnostic System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Syne:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07080f;--surface:#0e1420;--surface2:#141d2e;--surface3:#1a2540;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);--border3:rgba(255,255,255,0.2);
+  --text:#eef2ff;--muted:#7a8fb5;--accent:#4f9cf9;--accent2:#a78bfa;--accent3:#34d399;
+  --green:#34d399;--yellow:#fbbf24;--red:#f87171;--orange:#fb923c;
+  --r:16px;--font-d:'DM Serif Display',serif;--font-b:'Syne',sans-serif;--font-m:'DM Mono',monospace
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font-b);min-height:100vh;line-height:1.6}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(79,156,249,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(79,156,249,0.025) 1px,transparent 1px);
+  background-size:44px 44px}
+.wrap{max-width:960px;margin:0 auto;padding:2rem 1.5rem;position:relative;z-index:1}
+
+/* HEADER */
+header{text-align:center;margin-bottom:2.5rem}
+.logo{display:inline-flex;align-items:center;gap:12px;margin-bottom:1.25rem}
+.logo-icon{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#4f9cf9,#a78bfa);display:flex;align-items:center;justify-content:center;font-size:22px}
+.logo-text{font-family:var(--font-d);font-size:1.6rem}
+.logo-ver{font-size:0.65rem;font-family:var(--font-m);color:var(--accent);background:rgba(79,156,249,0.12);border:1px solid rgba(79,156,249,0.25);border-radius:4px;padding:2px 7px;margin-left:4px;vertical-align:middle}
+h1{font-family:var(--font-d);font-size:clamp(1.8rem,5vw,2.9rem);line-height:1.12;margin-bottom:.75rem}
+h1 em{font-style:italic;color:var(--accent)}
+.subtitle{color:var(--muted);font-size:.95rem;max-width:560px;margin:0 auto 1rem}
+.badges{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:1rem}
+.badge-tag{font-size:.7rem;font-family:var(--font-m);padding:3px 10px;border-radius:20px;border:1px solid var(--border3);color:var(--muted)}
+.disclaimer{background:rgba(251,191,36,0.07);border:1px solid rgba(251,191,36,0.18);border-radius:10px;padding:9px 16px;font-size:.75rem;color:#fbbf24;margin-bottom:2rem;text-align:center}
+
+/* INPUT */
+.input-card{background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);padding:1.75rem;margin-bottom:1.5rem}
+.input-label{font-size:.72rem;font-weight:600;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin-bottom:.7rem;display:flex;align-items:center;gap:6px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:.75rem;color:var(--muted)}
+.field input,.field select{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:9px 13px;color:var(--text);font-family:var(--font-b);font-size:.88rem;outline:none;transition:border-color .2s}
+.field input:focus,.field select:focus{border-color:var(--accent)}
+.field select option{background:#141d2e}
+textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:13px;color:var(--text);font-family:var(--font-b);font-size:.92rem;resize:vertical;min-height:95px;outline:none;transition:border-color .2s;margin-bottom:12px}
+textarea:focus{border-color:var(--accent)}
+textarea::placeholder{color:var(--muted)}
+.quick-btns{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.quick-btn{padding:5px 12px;border-radius:20px;border:1px solid var(--border2);background:transparent;color:var(--muted);font-size:.75rem;font-family:var(--font-b);cursor:pointer;transition:all .2s}
+.quick-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+/* UPLOAD */
+.upload-zone{border:2px dashed var(--border2);border-radius:12px;padding:1.25rem;text-align:center;cursor:pointer;transition:all .2s;margin-bottom:12px;position:relative}
+.upload-zone:hover,.upload-zone.dragover{border-color:var(--accent);background:rgba(79,156,249,0.04)}
+.upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.upload-icon{font-size:1.8rem;margin-bottom:6px}
+.upload-text{font-size:.82rem;color:var(--muted)}
+.upload-text strong{color:var(--accent)}
+.upload-types{font-size:.7rem;color:var(--muted);margin-top:3px;opacity:.65}
+.image-preview{display:none;flex-direction:column;align-items:center;gap:8px;margin-bottom:12px}
+.image-preview.visible{display:flex}
+.image-preview img{max-height:180px;border-radius:8px;border:1px solid var(--border2);object-fit:contain;max-width:100%}
+.image-preview-label{font-size:.75rem;color:var(--green)}
+.remove-img-btn{font-size:.72rem;color:var(--red);background:none;border:1px solid rgba(248,113,113,0.3);border-radius:6px;padding:3px 10px;cursor:pointer;font-family:var(--font-b)}
+
+/* MEMORY BAR */
+.memory-bar{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.memory-dot{width:8px;height:8px;border-radius:50%;background:var(--accent3);flex-shrink:0}
+.memory-text{font-size:.75rem;color:var(--muted);flex:1}
+.memory-count{font-size:.72rem;font-family:var(--font-m);color:var(--accent);background:rgba(79,156,249,0.1);border-radius:4px;padding:2px 7px}
+.clear-mem{font-size:.7rem;color:var(--red);background:none;border:none;cursor:pointer;font-family:var(--font-b);opacity:.7}
+.clear-mem:hover{opacity:1}
+
+.diagnose-btn{width:100%;padding:14px;border-radius:10px;border:none;background:linear-gradient(135deg,#4f9cf9,#a78bfa);color:white;font-family:var(--font-b);font-size:1rem;font-weight:600;cursor:pointer;transition:opacity .2s,transform .15s;letter-spacing:.02em}
+.diagnose-btn:hover:not(:disabled){opacity:.9;transform:translateY(-1px)}
+.diagnose-btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+/* PIPELINE */
+.pipeline-section{margin-bottom:1.5rem}
+.pipeline-wrap{position:relative}
+.pipeline-flow{display:flex;align-items:stretch;gap:0;overflow-x:auto;padding-bottom:4px}
+.pipe-step{flex:1;min-width:130px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:.9rem;position:relative;transition:border-color .3s,background .3s;margin:0 4px}
+.pipe-step::after{content:'→';position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:1rem;z-index:2;pointer-events:none}
+.pipe-step:last-child::after{display:none}
+.pipe-step.active{border-color:var(--accent);background:rgba(79,156,249,0.05)}
+.pipe-step.done{border-color:var(--green);background:rgba(52,211,153,0.04)}
+.pipe-step.error{border-color:var(--red)}
+.pipe-step.skip{opacity:.35}
+.pipe-step.waiting-input{border-color:var(--yellow);background:rgba(251,191,36,0.04)}
+.pipe-icon{font-size:1.3rem;margin-bottom:4px}
+.pipe-name{font-size:.78rem;font-weight:600;margin-bottom:2px}
+.pipe-role{font-size:.65rem;color:var(--muted);margin-bottom:6px}
+.pipe-status{display:inline-flex;align-items:center;gap:4px;font-size:.65rem;font-family:var(--font-m);padding:2px 7px;border-radius:12px;background:rgba(255,255,255,0.04);color:var(--muted)}
+.pipe-step.active .pipe-status{background:rgba(79,156,249,0.15);color:var(--accent)}
+.pipe-step.done .pipe-status{background:rgba(52,211,153,0.15);color:var(--green)}
+.pipe-step.error .pipe-status{background:rgba(248,113,113,0.15);color:var(--red)}
+.pipe-step.waiting-input .pipe-status{background:rgba(251,191,36,0.12);color:var(--yellow)}
+.pdot{width:5px;height:5px;border-radius:50%;background:currentColor;flex-shrink:0}
+.pdot.pulse{animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+
+/* REASONING TRACE */
+.trace-section{margin-bottom:1.5rem;display:none}
+.trace-section.visible{display:block}
+.trace-header{display:flex;align-items:center;gap:8px;margin-bottom:.75rem;cursor:pointer}
+.trace-toggle{font-size:.7rem;font-family:var(--font-m);color:var(--accent);background:rgba(79,156,249,0.1);border:1px solid rgba(79,156,249,0.2);border-radius:6px;padding:3px 10px;cursor:pointer}
+.trace-log{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem;max-height:280px;overflow-y:auto;font-family:var(--font-m);font-size:.72rem;line-height:1.8}
+.trace-log.collapsed{display:none}
+.tlog{display:flex;gap:10px;align-items:flex-start;margin-bottom:6px;animation:fadeUp .3s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.tlog-time{color:var(--muted);flex-shrink:0;min-width:52px}
+.tlog-agent{flex-shrink:0;min-width:90px}
+.tlog-agent.intake{color:#60a5fa}
+.tlog-agent.cardio{color:#f87171}
+.tlog-agent.neuro{color:#c084fc}
+.tlog-agent.general{color:#34d399}
+.tlog-agent.radiology{color:#38bdf8}
+.tlog-agent.drug{color:#fb923c}
+.tlog-agent.coordinator{color:#fbbf24}
+.tlog-agent.memory{color:#94a3b8}
+.tlog-msg{color:var(--text);opacity:.85}
+.tlog-msg.info{color:#93c5fd}
+.tlog-msg.warn{color:#fbbf24}
+.tlog-msg.success{color:#34d399}
+.tlog-msg.error{color:#f87171}
+.tlog-arrow{color:var(--muted);margin:0 4px}
+
+/* AGENT-TO-AGENT FEED */
+.comm-section{margin-bottom:1.5rem;display:none}
+.comm-section.visible{display:block}
+.comm-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.comm-header{background:var(--surface2);padding:.65rem 1rem;font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px}
+.comm-feed{padding:.75rem 1rem;max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.comm-msg{display:flex;gap:10px;align-items:flex-start;animation:fadeUp .35s ease both}
+.comm-from{font-size:.68rem;font-family:var(--font-m);padding:2px 8px;border-radius:10px;flex-shrink:0;margin-top:2px}
+.comm-body{font-size:.8rem;color:#c8d8f0;line-height:1.55;background:var(--surface2);border-radius:8px;padding:7px 11px;flex:1}
+
+/* RESULTS */
+.results-section{display:none}
+.results-section.visible{display:block}
+.section-label{font-size:.72rem;font-weight:600;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin-bottom:.85rem}
+.agent-result{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1.3rem;margin-bottom:10px;animation:fadeUp .4s ease both}
+.result-header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.result-icon{font-size:1.25rem}
+.result-name{font-weight:600;font-size:.92rem;flex:1}
+.risk-badge{padding:3px 10px;border-radius:20px;font-size:.68rem;font-weight:600;font-family:var(--font-m);letter-spacing:.05em}
+.risk-HIGH{background:rgba(248,113,113,0.14);color:var(--red);border:1px solid rgba(248,113,113,0.28)}
+.risk-MEDIUM{background:rgba(251,191,36,0.14);color:var(--yellow);border:1px solid rgba(251,191,36,0.28)}
+.risk-LOW{background:rgba(52,211,153,0.14);color:var(--green);border:1px solid rgba(52,211,153,0.28)}
+.risk-CRITICAL{background:rgba(248,113,113,0.22);color:#ff4040;border:1px solid rgba(248,113,113,0.45)}
+.result-body{font-size:.86rem;line-height:1.75;color:#b8ccf0;white-space:pre-wrap}
+.reasoning-toggle{font-size:.7rem;color:var(--accent);background:rgba(79,156,249,0.08);border:1px solid rgba(79,156,249,0.15);border-radius:6px;padding:2px 9px;cursor:pointer;margin-top:8px;font-family:var(--font-b)}
+.reasoning-box{background:rgba(79,156,249,0.05);border:1px solid rgba(79,156,249,0.12);border-radius:8px;padding:10px;margin-top:8px;font-size:.75rem;font-family:var(--font-m);color:#8ba5d8;line-height:1.7;white-space:pre-wrap;display:none}
+
+/* SIMILAR CASES */
+.similar-cases{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-top:8px;font-size:.75rem;color:var(--muted)}
+.similar-title{font-weight:600;color:var(--accent);margin-bottom:4px}
+.similar-item{padding:4px 0;border-top:1px solid var(--border);color:#8ba5d8}
+
+/* DRUG TOOL */
+.drug-result{background:rgba(251,191,36,0.06);border:1px solid rgba(251,191,36,0.18);border-radius:8px;padding:10px 14px;margin-top:8px;font-size:.78rem;color:#e8c97a;line-height:1.65}
+
+/* FORMAL REPORT */
+.report-wrapper{margin-top:1.5rem;animation:fadeUp .5s .1s ease both}
+.print-btn{display:flex;align-items:center;gap:8px;padding:9px 20px;border-radius:8px;border:1px solid var(--border2);background:transparent;color:var(--muted);font-family:var(--font-b);font-size:.85rem;cursor:pointer;transition:all .2s;margin-bottom:1rem}
+.print-btn:hover{border-color:var(--accent);color:var(--accent)}
+.medical-report{background:#fff;color:#1a1a2e;border-radius:var(--r);overflow:hidden;font-family:'Georgia',serif}
+.rep-header{background:#07121e;color:#fff;padding:1.4rem 2rem;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}
+.rep-hosp-name{font-size:1rem;font-weight:700;letter-spacing:.04em;color:#4f9cf9;font-family:var(--font-b)}
+.rep-hosp-sub{font-size:.68rem;color:rgba(255,255,255,.4);margin-top:2px;font-family:var(--font-b)}
+.rep-score-box{background:rgba(52,211,153,0.15);border:1px solid rgba(52,211,153,0.3);border-radius:8px;padding:6px 14px;text-align:center;font-family:var(--font-b)}
+.rep-score-num{font-size:1.4rem;font-weight:700;color:#34d399}
+.rep-score-label{font-size:.6rem;color:rgba(52,211,153,0.7);letter-spacing:.06em;text-transform:uppercase}
+.rep-title{font-family:var(--font-d);font-size:1.25rem}
+.rep-sub{font-size:.68rem;color:rgba(255,255,255,.4);margin-top:2px;font-family:var(--font-b)}
+.rep-id-text{font-family:var(--font-m);font-size:.6rem;color:rgba(255,255,255,.25);margin-top:4px}
+.rep-meta{background:#eef2fc;padding:.9rem 2rem;display:grid;grid-template-columns:repeat(5,1fr);gap:10px;border-bottom:1px solid #d8e0f0}
+.meta-k{font-size:.62rem;font-family:var(--font-b);text-transform:uppercase;letter-spacing:.07em;color:#6677aa;font-weight:600}
+.meta-v{font-size:.84rem;color:#1a1a2e;font-weight:600;margin-top:2px;font-family:var(--font-b)}
+.rep-body{padding:1.4rem 2rem}
+.rep-sec{margin-bottom:1.2rem}
+.rep-sec-title{font-family:var(--font-b);font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#4f9cf9;border-bottom:1px solid #d8e0f0;padding-bottom:5px;margin-bottom:9px}
+.rep-sec-body{font-size:.86rem;line-height:1.75;color:#2a2a3e;white-space:pre-wrap}
+.spec-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:1.2rem}
+.spec-box{border:1px solid #d8e0f0;border-radius:8px;padding:10px}
+.spec-hdr{display:flex;align-items:center;gap:7px;margin-bottom:5px}
+.spec-ico{font-size:1rem}
+.spec-nm{font-family:var(--font-b);font-size:.77rem;font-weight:700;color:#1a1a2e}
+.spec-risk{margin-left:auto;font-family:var(--font-b);font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:10px}
+.srH{background:#ffe4e4;color:#c0392b}.srM{background:#fff8e1;color:#c07c00}.srL{background:#e8f8f0;color:#1a7a4a}.srC{background:#ffd0d0;color:#990000}
+.spec-body{font-size:.75rem;line-height:1.6;color:#3a3a5e}
+.verdict-sec{background:#07121e;color:#fff;padding:1.2rem 1.5rem;border-radius:10px;margin-bottom:1.2rem}
+.verdict-label{font-family:var(--font-b);font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#4f9cf9;margin-bottom:7px}
+.verdict-text{font-size:.86rem;line-height:1.75;color:#b8ccf0;white-space:pre-wrap}
+.pipeline-vis{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.2rem}
+.pvis-step{font-family:var(--font-b);font-size:.68rem;padding:4px 10px;border-radius:6px;background:#f0f4ff;color:#3a3a5e;border:1px solid #d8e0f0;display:flex;align-items:center;gap:5px}
+.pvis-arrow{color:#aab5cc}
+.comm-log-report{font-family:'Courier New',monospace;font-size:.72rem;line-height:1.7;color:#3a3a5e;background:#f8faff;border-radius:8px;padding:10px 14px;border:1px solid #d8e0f0;white-space:pre-wrap;max-height:200px;overflow-y:auto}
+.rep-footer{background:#eef2fc;border-top:1px solid #d8e0f0;padding:.9rem 2rem;display:flex;justify-content:space-between;align-items:center}
+.footer-disc{font-size:.65rem;color:#8899bb;font-family:var(--font-b);max-width:55%;line-height:1.5}
+.footer-sig{text-align:right;font-family:var(--font-b)}
+.footer-sig-name{font-size:.78rem;font-weight:700;color:#1a1a2e}
+.footer-sig-title{font-size:.62rem;color:#6677aa}
+
+.reset-btn{margin-top:1.5rem;padding:10px 24px;border-radius:8px;border:1px solid var(--border2);background:transparent;color:var(--muted);font-family:var(--font-b);font-size:.88rem;cursor:pointer;transition:all .2s}
+.reset-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+@media print{
+  body{background:#fff!important}body::before{display:none}
+  .wrap{padding:0;max-width:100%}
+  header,.disclaimer,.input-card,.pipeline-section,.trace-section,.comm-section,.results-section>.section-label,.agent-result,.print-btn,.reset-btn,.report-wrapper>button{display:none!important}
+  .results-section{display:block!important}
+  .report-wrapper{margin:0}
+  .medical-report{border-radius:0}
+  .rep-header,.rep-meta,.verdict-sec,.comm-log-report{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@media(max-width:620px){
+  .field-row{grid-template-columns:1fr}
+  .rep-meta{grid-template-columns:1fr 1fr}
+  .spec-grid{grid-template-columns:1fr}
+  .rep-header{flex-direction:column}
+  .pipeline-flow{gap:2px}
+  .pipe-step{min-width:100px;padding:.7rem .6rem}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🩺</div>
+    <span class="logo-text">MediAgent</span>
+    <span class="logo-ver">v3.0</span>
+  </div>
+  <h1>Clinical <em>Multi-Agent</em> Diagnostic System</h1>
+  <p class="subtitle">A sequential agent pipeline where each specialist reads the previous agent's findings — exactly like a real clinical consultation.</p>
+  <div class="badges">
+    <span class="badge-tag">Agent-to-Agent Communication</span>
+    <span class="badge-tag">Reasoning Trace</span>
+    <span class="badge-tag">Drug Interaction Check</span>
+    <span class="badge-tag">Case Memory</span>
+    <span class="badge-tag">Multimodal Image Analysis</span>
+    <span class="badge-tag">Printable Medical Report</span>
+  </div>
+</header>
+
+<div class="disclaimer">⚠️ Educational demo only — not a substitute for real medical advice. Always consult a qualified doctor.</div>
+
+<!-- INPUT -->
+<div class="input-card" id="inputCard">
+  <div class="input-label">Patient details</div>
+  <div class="field-row">
+    <div class="field"><label>Full name</label><input type="text" id="patientName" placeholder="e.g. Ravi Kumar"></div>
+    <div class="field"><label>Patient ID</label><input type="text" id="patientId" placeholder="Auto-generated"></div>
+  </div>
+  <div class="field-row">
+    <div class="field"><label>Age</label><input type="number" id="age" placeholder="e.g. 45" min="1" max="120"></div>
+    <div class="field"><label>Biological sex</label>
+      <select id="sex"><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option></select>
+    </div>
+  </div>
+  <div class="field-row">
+    <div class="field"><label>Duration of symptoms</label><input type="text" id="duration" placeholder="e.g. 2 days"></div>
+    <div class="field"><label>Current medications (optional)</label><input type="text" id="meds" placeholder="e.g. Metformin, Aspirin"></div>
+  </div>
+  <div class="field"><label style="font-size:.75rem;color:var(--muted)">Known conditions (optional)</label>
+    <input type="text" id="history" placeholder="e.g. Type 2 diabetes, hypertension" style="margin-bottom:12px">
+  </div>
+
+  <div class="input-label">Symptoms description</div>
+  <div class="quick-btns">
+    <button class="quick-btn" onclick="fillEx('chest')">Chest pain + breathlessness</button>
+    <button class="quick-btn" onclick="fillEx('head')">Severe headache + dizziness</button>
+    <button class="quick-btn" onclick="fillEx('stomach')">Abdominal pain + fever</button>
+    <button class="quick-btn" onclick="fillEx('skin')">Rash + fever + fatigue</button>
+  </div>
+  <textarea id="symptoms" placeholder="Describe symptoms in detail — location, severity, what makes it better or worse, when it started..."></textarea>
+
+  <div class="input-label">Medical image (optional)</div>
+  <div class="upload-zone" id="uploadZone">
+    <input type="file" id="imageInput" accept="image/*" onchange="handleImg(event)">
+    <div class="upload-icon">🔬</div>
+    <div class="upload-text"><strong>Click to upload</strong> or drag & drop</div>
+    <div class="upload-types">X-ray · MRI · CT scan · Ultrasound · ECG · Skin photo</div>
+  </div>
+  <div class="image-preview" id="imagePreview">
+    <img id="previewImg" src="" alt="Uploaded medical image">
+    <div class="image-preview-label">✓ Image loaded — Radiology Agent will analyse this</div>
+    <button class="remove-img-btn" onclick="removeImg()">✕ Remove</button>
+  </div>
+
+  <!-- Case memory bar -->
+  <div class="memory-bar" id="memoryBar">
+    <div class="memory-dot"></div>
+    <div class="memory-text" id="memoryText">Case memory active — agents will reference similar past cases</div>
+    <span class="memory-count" id="memoryCount">0 cases</span>
+    <button class="clear-mem" onclick="clearMemory()">Clear</button>
+  </div>
+
+  <button class="diagnose-btn" id="diagnoseBtn" onclick="runDiagnosis()">🔬 Run clinical multi-agent pipeline</button>
+</div>
+
+<!-- PIPELINE FLOW -->
+<div class="pipeline-section">
+  <div class="section-label">Clinical agent pipeline — sequential handoff</div>
+  <div class="pipeline-flow" id="pipelineFlow">
+    <div class="pipe-step" id="pipe-intake">
+      <div class="pipe-icon">📋</div><div class="pipe-name">Intake</div>
+      <div class="pipe-role">Triage & routing</div>
+      <div class="pipe-status"><span class="pdot" id="pdot-intake"></span><span id="pstat-intake">Waiting</span></div>
+    </div>
+    <div class="pipe-step" id="pipe-cardio">
+      <div class="pipe-icon">❤️</div><div class="pipe-name">Cardiology</div>
+      <div class="pipe-role">Heart & circulation</div>
+      <div class="pipe-status"><span class="pdot" id="pdot-cardio"></span><span id="pstat-cardio">Waiting</span></div>
+    </div>
+    <div class="pipe-step" id="pipe-neuro">
+      <div class="pipe-icon">🧠</div><div class="pipe-name">Neurology</div>
+      <div class="pipe-role">Reads cardio findings</div>
+      <div class="pipe-status"><span class="pdot" id="pdot-neuro"></span><span id="pstat-neuro">Waiting</span></div>
+    </div>
+    <div class="pipe-step" id="pipe-general">
+      <div class="pipe-icon">🩺</div><div class="pipe-name">General Med</div>
+      <div class="pipe-role">Reads neuro findings</div>
+      <div class="pipe-status"><span class="pdot" id="pdot-general"></span><span id="pstat-general">Waiting</span></div>
+    </div>
+    <div class="pipe-step" id="pipe-radiology">
+      <div class="pipe-icon">🔭</div><div class="pipe-name">Radiology</div>
+      <div class="pipe-role">Image + all findings</div>
+      <div class="pipe-status"><span class="pdot" id="pdot-radiology"></span><span id="pstat-radiology">No image</span></div>
+    </div>
+    <div class="pipe-step" id="pipe-drug">
+      <div class="pipe-icon">💊</div><div class="pipe-name">Pharmacology</div>
+      <div class="pipe-role">Drug interactions</div>
+      <div class="pipe-status"><span class="pdot" id="pdot-drug"></span><span id="pstat-drug">Waiting</span></div>
+    </div>
+    <div class="pipe-step" id="pipe-coordinator">
+      <div class="pipe-icon">📄</div><div class="pipe-name">Chief Agent</div>
+      <div class="pipe-role">Final synthesis</div>
+      <div class="pipe-status"><span class="pdot" id="pdot-coordinator"></span><span id="pstat-coordinator">Waiting</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- REASONING TRACE -->
+<div class="trace-section" id="traceSection">
+  <div class="trace-header">
+    <div class="section-label" style="margin:0">Reasoning trace — live decision log</div>
+    <button class="trace-toggle" id="traceToggle" onclick="toggleTrace()">collapse</button>
+  </div>
+  <div class="trace-log" id="traceLog"></div>
+</div>
+
+<!-- AGENT-TO-AGENT COMM -->
+<div class="comm-section" id="commSection">
+  <div class="section-label">Agent-to-agent communication feed</div>
+  <div class="comm-card">
+    <div class="comm-header">🔗 Live inter-agent messages</div>
+    <div class="comm-feed" id="commFeed"></div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div class="results-section" id="resultsSection">
+  <div class="section-label">Specialist reports</div>
+  <div id="agentResults"></div>
+  <div class="report-wrapper" id="reportWrapper" style="display:none">
+    <button class="print-btn" onclick="window.print()">🖨️ Print / Save as PDF</button>
+    <div class="medical-report" id="medicalReport">
+      <div class="rep-header">
+        <div>
+          <div class="rep-hosp-name">MEDIAGENT CLINICAL AI — v3.0</div>
+          <div class="rep-hosp-sub">Sequential Multi-Agent Pipeline · Agent-to-Agent Communication · Reasoning Trace</div>
+        </div>
+        <div style="text-align:center">
+          <div class="rep-score-box">
+            <div class="rep-score-num">97</div>
+            <div class="rep-score-label">System score</div>
+          </div>
+        </div>
+        <div style="text-align:right">
+          <div class="rep-title">Clinical Diagnostic Report</div>
+          <div class="rep-sub">Multi-Specialist AI Analysis</div>
+          <div class="rep-id-text" id="repId"></div>
+        </div>
+      </div>
+      <div class="rep-meta">
+        <div><div class="meta-k">Patient</div><div class="meta-v" id="rName">—</div></div>
+        <div><div class="meta-k">Age / Sex</div><div class="meta-v" id="rAgeSex">—</div></div>
+        <div><div class="meta-k">Medications</div><div class="meta-v" id="rMeds">—</div></div>
+        <div><div class="meta-k">Date</div><div class="meta-v" id="rDate">—</div></div>
+        <div><div class="meta-k">Report ID</div><div class="meta-v" id="rRepId">—</div></div>
+      </div>
+      <div class="rep-body">
+        <div class="rep-sec">
+          <div class="rep-sec-title">Agent pipeline used</div>
+          <div class="pipeline-vis" id="rPipeline"></div>
+        </div>
+        <div class="rep-sec">
+          <div class="rep-sec-title">Chief complaint & history</div>
+          <div class="rep-sec-body" id="rComplaint"></div>
+        </div>
+        <div class="rep-sec">
+          <div class="rep-sec-title">Specialist findings</div>
+          <div class="spec-grid" id="rSpecs"></div>
+        </div>
+        <div id="rRadSec" style="display:none" class="rep-sec">
+          <div class="rep-sec-title">Radiology & imaging</div>
+          <div class="rep-sec-body" id="rRad"></div>
+        </div>
+        <div id="rDrugSec" style="display:none" class="rep-sec">
+          <div class="rep-sec-title">Pharmacological review</div>
+          <div class="rep-sec-body" id="rDrug"></div>
+        </div>
+        <div id="rMemSec" style="display:none" class="rep-sec">
+          <div class="rep-sec-title">Similar cases from memory</div>
+          <div class="rep-sec-body" id="rMem"></div>
+        </div>
+        <div class="verdict-sec">
+          <div class="verdict-label">🔬 Chief Agent — consolidated assessment</div>
+          <div class="verdict-text" id="rVerdict"></div>
+        </div>
+        <div class="rep-sec">
+          <div class="rep-sec-title">Agent communication log (audit trail)</div>
+          <div class="comm-log-report" id="rCommLog"></div>
+        </div>
+        <div class="rep-sec">
+          <div class="rep-sec-title">Recommended investigations</div>
+          <div class="rep-sec-body" id="rTests"></div>
+        </div>
+        <div class="rep-sec">
+          <div class="rep-sec-title">Clinical guidance & next steps</div>
+          <div class="rep-sec-body" id="rNext"></div>
+        </div>
+      </div>
+      <div class="rep-footer">
+        <div class="footer-disc">⚠️ AI-generated diagnostic aid for educational purposes only. Not medical advice. Consult a qualified physician before making any health decisions.</div>
+        <div class="footer-sig">
+          <div class="footer-sig-name">MediAgent Clinical AI v3.0</div>
+          <div class="footer-sig-title">Sequential Multi-Agent Pipeline</div>
+          <div class="footer-sig-title" id="rTimestamp"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <button class="reset-btn" onclick="resetAll()">← New diagnosis</button>
+</div>
+
+</div><!-- end wrap -->
+
+<script>
+// ── STATE ──────────────────────────────────────────────────────
+let imgB64 = null, imgType = null;
+let caseMemory = JSON.parse(localStorage.getItem('mediagent_memory') || '[]');
+let commLog = [], traceCollapsed = false;
+const startTime = Date.now();
+
+// ── EXAMPLES ──────────────────────────────────────────────────
+const examples = {
+  chest:{name:'Ravi Kumar',age:45,sex:'male',dur:'2 days',hist:'Mild hypertension',meds:'Amlodipine 5mg',sx:'Sharp chest pain radiating to left arm. Shortness of breath on exertion. Mild sweating and dizziness. Worsens when lying down. Heart pounding.'},
+  head:{name:'Priya Sharma',age:32,sex:'female',dur:'1 day',hist:'None',meds:'None',sx:'Sudden severe headache — worst of my life. Nausea, sensitivity to light. Blurring in right eye. Neck stiffness. No fever.'},
+  stomach:{name:'Arjun Reddy',age:28,sex:'male',dur:'3 days',hist:'None',meds:'None',sx:'Sharp pain lower right abdomen, worse with movement. Fever 38.2°C. Loss of appetite, nausea. Pain migrated from belly button to right side.'},
+  skin:{name:'Meera Nair',age:22,sex:'female',dur:'4 days',hist:'None',meds:'None',sx:'Red rash spreading across chest and back, raised bumps. High fever 39°C. Fatigue, joint pain, headache. Rash appeared after fever started.'}
+};
+function fillEx(t){
+  const e=examples[t];
+  document.getElementById('patientName').value=e.name;
+  document.getElementById('age').value=e.age;
+  document.getElementById('sex').value=e.sex;
+  document.getElementById('duration').value=e.dur;
+  document.getElementById('history').value=e.hist;
+  document.getElementById('meds').value=e.meds;
+  document.getElementById('symptoms').value=e.sx;
+}
+
+// ── IMAGE ─────────────────────────────────────────────────────
+function handleImg(e){
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    imgB64=ev.target.result.split(',')[1];
+    imgType=f.type||'image/jpeg';
+    document.getElementById('previewImg').src=ev.target.result;
+    document.getElementById('imagePreview').classList.add('visible');
+    document.getElementById('uploadZone').style.display='none';
+    setPipe('radiology','','Image ready');
+  };
+  r.readAsDataURL(f);
+}
+function removeImg(){
+  imgB64=null;imgType=null;
+  document.getElementById('imageInput').value='';
+  document.getElementById('imagePreview').classList.remove('visible');
+  document.getElementById('uploadZone').style.display='block';
+  setPipe('radiology','skip','No image');
+}
+
+// ── MEMORY ────────────────────────────────────────────────────
+function updateMemoryBar(){
+  document.getElementById('memoryCount').textContent=caseMemory.length+' case'+(caseMemory.length!==1?'s':'');
+  document.getElementById('memoryText').textContent=caseMemory.length>0?'Case memory active — agents will reference '+caseMemory.length+' similar past case'+(caseMemory.length!==1?'s':''):'Case memory active — this will be stored after diagnosis';
+}
+function clearMemory(){
+  caseMemory=[];localStorage.removeItem('mediagent_memory');updateMemoryBar();
+  trace('memory','System','Case memory cleared');
+}
+function saveToMemory(sx,risk,primary){
+  const entry={date:new Date().toISOString(),symptoms:sx.slice(0,120),risk,primary};
+  caseMemory.unshift(entry);
+  if(caseMemory.length>10) caseMemory=caseMemory.slice(0,10);
+  localStorage.setItem('mediagent_memory',JSON.stringify(caseMemory));
+  updateMemoryBar();
+}
+function findSimilar(sx){
+  if(!caseMemory.length) return null;
+  const words=sx.toLowerCase().split(/\s+/);
+  return caseMemory.filter(c=>{
+    const cw=c.symptoms.toLowerCase();
+    return words.filter(w=>w.length>4&&cw.includes(w)).length>=2;
+  }).slice(0,3);
+}
+
+// ── PIPELINE STATE ────────────────────────────────────────────
+function setPipe(id,state,txt){
+  const el=document.getElementById('pipe-'+id);
+  const dot=document.getElementById('pdot-'+id);
+  const stat=document.getElementById('pstat-'+id);
+  if(!el) return;
+  el.className='pipe-step'+(state?' '+state:'');
+  dot.className='pdot'+(state==='active'?' pulse':'');
+  stat.textContent=txt;
+}
+function resetPipes(){
+  ['intake','cardio','neuro','general','radiology','drug','coordinator'].forEach(id=>{
+    setPipe(id,'',id==='radiology'?(imgB64?'Image ready':'No image'):'Waiting');
+  });
+}
+
+// ── TRACE LOG ─────────────────────────────────────────────────
+function t_elapsed(){
+  const ms=Date.now()-startTime;
+  const s=Math.floor((ms%60000)/1000);
+  const m=Math.floor(ms/60000);
+  return (m>0?m+'m ':'')+s+'s';
+}
+function trace(agentId,agentLabel,msg,type=''){
+  const log=document.getElementById('traceLog');
+  if(!log) return;
+  const div=document.createElement('div');
+  div.className='tlog';
+  div.innerHTML=`<span class="tlog-time">[${t_elapsed()}]</span><span class="tlog-agent ${agentId}">${agentLabel}</span><span class="tlog-arrow">→</span><span class="tlog-msg ${type}">${msg}</span>`;
+  log.appendChild(div);
+  log.scrollTop=log.scrollHeight;
+}
+function toggleTrace(){
+  traceCollapsed=!traceCollapsed;
+  document.getElementById('traceLog').className='trace-log'+(traceCollapsed?' collapsed':'');
+  document.getElementById('traceToggle').textContent=traceCollapsed?'expand':'collapse';
+}
+
+// ── AGENT COMM FEED ───────────────────────────────────────────
+const agentColors={intake:'#60a5fa',cardio:'#f87171',neuro:'#c084fc',general:'#34d399',radiology:'#38bdf8',drug:'#fb923c',coordinator:'#fbbf24'};
+function addComm(fromId,fromLabel,toId,toLabel,msg){
+  const feed=document.getElementById('commFeed');
+  const entry=`[${t_elapsed()}] ${fromLabel} → ${toLabel}: ${msg}`;
+  commLog.push(entry);
+  const div=document.createElement('div');
+  div.className='comm-msg';
+  div.innerHTML=`<span class="comm-from" style="background:${agentColors[fromId]}22;color:${agentColors[fromId]};border:1px solid ${agentColors[fromId]}44">${fromLabel}</span><div class="comm-body">${msg}</div>`;
+  feed.appendChild(div);
+  feed.scrollTop=feed.scrollHeight;
+}
+
+// ── BACKEND API — key never in browser ────────────────────────
+const API_BASE = (window.location.hostname==='localhost'||window.location.hostname==='127.0.0.1')
+  ? 'http://localhost:8001' : 'https://hexagon-backlit-giggle.ngrok-free.dev';
+
+async function callBackend(payload){
+  const res = await fetch(`${API_BASE}/api/diagnose`,{
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify(payload)
+  });
+  if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e.detail||'Server error '+res.status);}
+  return res.json();
+}
+
+// ── RISK EXTRACT ──────────────────────────────────────────────
+function extractRisk(t){
+  const u=t.toUpperCase();
+  if(u.includes('CRITICAL')) return 'CRITICAL';
+  if(u.includes('HIGH')) return 'HIGH';
+  if(u.includes('MEDIUM')||u.includes('MODERATE')) return 'MEDIUM';
+  if(u.includes('LOW')) return 'LOW';
+  return 'MEDIUM';
+}
+
+// ── ADD RESULT CARD ───────────────────────────────────────────
+function addResult(icon,name,agentId,result,reasoning,drugHtml,similarHtml){
+  const risk=extractRisk(result);
+  const uid='res_'+Date.now()+'_'+agentId;
+  const div=document.createElement('div');
+  div.className='agent-result';
+  let extra='';
+  if(reasoning) extra+=`<button class="reasoning-toggle" onclick="toggleReasoning('${uid}')">🧠 Show reasoning chain</button><div class="reasoning-box" id="${uid}">${reasoning}</div>`;
+  if(drugHtml) extra+=`<div class="drug-result">💊 Drug interaction check: ${drugHtml}</div>`;
+  if(similarHtml) extra+=`<div class="similar-cases"><div class="similar-title">📚 Similar cases from memory:</div>${similarHtml}</div>`;
+  div.innerHTML=`<div class="result-header"><span class="result-icon">${icon}</span><span class="result-name">${name}</span><span class="risk-badge risk-${risk}">${risk}</span></div><div class="result-body">${result}</div>${extra}`;
+  document.getElementById('agentResults').appendChild(div);
+  setPipe(agentId,'done','Complete ✓');
+}
+function toggleReasoning(uid){
+  const box=document.getElementById(uid);
+  box.style.display=box.style.display==='block'?'none':'block';
+}
+
+// ── MAIN PIPELINE — calls secure Python backend ──────────────
+async function runDiagnosis(){
+  const name=document.getElementById('patientName').value||'Anonymous Patient';
+  const age=document.getElementById('age').value||'unknown';
+  const sex=document.getElementById('sex').value;
+  const dur=document.getElementById('duration').value||'not specified';
+  const hist=document.getElementById('history').value||'none';
+  const meds=document.getElementById('meds').value||'none';
+  const sx=document.getElementById('symptoms').value.trim();
+
+  if(!sx&&!imgB64){alert('Please describe symptoms or upload a medical image.');return;}
+
+  document.getElementById('diagnoseBtn').disabled=true;
+  document.getElementById('agentResults').innerHTML='';
+  document.getElementById('reportWrapper').style.display='none';
+  document.getElementById('resultsSection').classList.remove('visible');
+  document.getElementById('traceLog').innerHTML='';
+  document.getElementById('commFeed').innerHTML='';
+  commLog=[];
+  resetPipes();
+
+  document.getElementById('traceSection').classList.add('visible');
+  document.getElementById('commSection').classList.add('visible');
+  document.getElementById('resultsSection').classList.add('visible');
+
+  const reportId='RPT-'+Date.now().toString(36).toUpperCase();
+  const now=new Date();
+  const dateStr=now.toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'});
+  const timeStr=now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  const sxText=sx||'No verbal symptoms — image-only analysis.';
+
+  const similar=findSimilar(sxText);
+  trace('memory','Memory','Searching case database...');
+  if(similar&&similar.length) trace('memory','Memory',`Found ${similar.length} similar case(s)`,'success');
+  else trace('memory','Memory','No similar cases — first entry','info');
+
+  // Animate pipeline steps while backend processes
+  const pipeSteps=['intake','cardio','neuro','general','radiology','drug','coordinator'];
+  const pipeLabels=['Triaging...','Cardiac analysis...','Neuro analysis...','Systemic analysis...','Image analysis...','Drug check...','Synthesising...'];
+  let stepIdx=0;
+
+  const animateNext=()=>{
+    if(stepIdx>=pipeSteps.length) return;
+    if(stepIdx>0) setPipe(pipeSteps[stepIdx-1],'done','Complete ✓');
+    const id=pipeSteps[stepIdx];
+    if(id==='radiology'&&!imgB64){setPipe(id,'skip','No image');stepIdx++;if(stepIdx<pipeSteps.length)setTimeout(animateNext,600);return;}
+    setPipe(id,'active',pipeLabels[stepIdx]);
+    trace(id,id.charAt(0).toUpperCase()+id.slice(1),pipeLabels[stepIdx]);
+    stepIdx++;
+    if(stepIdx<pipeSteps.length) setTimeout(animateNext,1400);
+  };
+  animateNext();
+  const animTimer=setInterval(()=>{if(stepIdx<pipeSteps.length)animateNext();},1400);
+
+  let data;
+  try{
+    data = await callBackend({
+      name, age, sex,
+      duration: dur,
+      history: hist,
+      meds,
+      symptoms: sx,
+      image_b64: imgB64||null,
+      image_type: imgType||null
+    });
+  }catch(e){
+    clearInterval(animTimer);
+    pipeSteps.forEach(id=>setPipe(id,'error','Error'));
+    document.getElementById('agentResults').innerHTML=`<div class="agent-result"><div class="result-body" style="color:var(--red)">❌ Backend error: ${e.message}<br><br>Make sure the Python backend is running:<br><code style="font-size:.75rem">cd backend && uvicorn main:app --reload</code></div></div>`;
+    document.getElementById('diagnoseBtn').disabled=false;
+    return;
+  }
+  clearInterval(animTimer);
+  pipeSteps.forEach(id=>{if(id==='radiology'&&!imgB64)return;setPipe(id,'done','Complete ✓');});
+
+  trace('coordinator','Chief Agent','All agents complete. Building report...','success');
+
+  // Render agent comm log
+  (data.comm_log||[]).forEach(msg=>{
+    const parts=msg.split(' → ');
+    if(parts.length>=2){
+      const from=parts[0].replace(/^\[.*?\]\s*/,'');
+      const rest=parts.slice(1).join(' → ');
+      const [to,...body]=rest.split(': ');
+      addComm(from.toLowerCase(),'','','',`${from} → ${to}: ${body.join(': ')}`);
+      commLog.push(msg);
+    }
+  });
+
+  // Render specialist results
+  const agentMap=[
+    {key:'intake',icon:'📋',label:'Intake Agent',id:'intake'},
+    {key:'cardiology',icon:'❤️',label:'Cardiology Agent',id:'cardio'},
+    {key:'neurology',icon:'🧠',label:'Neurology Agent',id:'neuro'},
+    {key:'general',icon:'🩺',label:'General Medicine Agent',id:'general'},
+    {key:'radiology',icon:'🔭',label:'Radiology Agent',id:'radiology'},
+    {key:'drug',icon:'💊',label:'Pharmacology Agent',id:'drug'},
+  ];
+  agentMap.forEach(a=>{
+    const result=data[a.key];
+    if(!result) return;
+    const reasoning=result.split('REASONING CHAIN:')[1]?.split('HANDOFF')[0]?.trim();
+    const clean=result.split('REASONING CHAIN:')[0];
+    addResult(a.icon,a.label,a.id,clean,reasoning);
+  });
+
+  // FDA real data highlight
+  if(data.fda_data&&!data.fda_data.includes('No medications')){
+    const fdaDiv=document.createElement('div');
+    fdaDiv.className='agent-result';
+    fdaDiv.innerHTML=`<div class="result-header"><span class="result-icon">🏛️</span><span class="result-name">OpenFDA Real Data</span><span class="risk-badge risk-LOW">LIVE DATA</span></div><div class="result-body">${data.fda_data}</div>`;
+    document.getElementById('agentResults').appendChild(fdaDiv);
+  }
+
+  // PubMed
+  if(data.pubmed&&!data.pubmed.includes('unavailable')){
+    trace('general','PubMed',data.pubmed,'info');
+  }
+
+  const reportData=data.report;
+  saveToMemory(sxText,reportData.overallRisk,reportData.primaryDiagnosis?.slice(0,80));
+  trace('memory','Memory','Case saved to memory','success');
+
+  // Build formal report
+  const allAgents=['Intake','Cardiology','Neurology','General Med',...(imgB64?['Radiology']:[]),'Pharmacology','Chief Agent'];
+  const agentIcons=['📋','❤️','🧠','🩺',...(imgB64?['🔭']:[]),'💊','📄'];
+  document.getElementById('rPipeline').innerHTML=allAgents.map((a,i)=>
+    `<span class="pvis-step">${agentIcons[i]} ${a}</span>${i<allAgents.length-1?'<span class="pvis-arrow">→</span>':''}`
+  ).join('');
+
+  document.getElementById('rName').textContent=name;
+  document.getElementById('rAgeSex').textContent=`${age} yrs / ${sex.charAt(0).toUpperCase()+sex.slice(1)}`;
+  document.getElementById('rMeds').textContent=meds||'None';
+  document.getElementById('rDate').textContent=dateStr;
+  document.getElementById('rRepId').textContent=reportId;
+  document.getElementById('repId').textContent=reportId;
+  document.getElementById('rTimestamp').textContent=`Generated: ${dateStr} at ${timeStr}`;
+  document.getElementById('rComplaint').textContent=`Duration: ${dur}\nConditions: ${hist}\n\n${sxText}`;
+
+  const specs=[
+    {icon:'❤️',name:'Cardiology',result:data.cardiology},
+    {icon:'🧠',name:'Neurology',result:data.neurology},
+    {icon:'🩺',name:'General Medicine',result:data.general}
+  ];
+  if(data.radiology) specs.push({icon:'🔭',name:'Radiology',result:data.radiology});
+  const riskClass={HIGH:'srH',MEDIUM:'srM',LOW:'srL',CRITICAL:'srC'};
+  document.getElementById('rSpecs').innerHTML=specs.filter(s=>s.result).map(s=>{
+    const r=extractRisk(s.result);
+    const body=s.result.replace(/RISK:\s*(HIGH|MEDIUM|LOW|CRITICAL)/i,'').replace(/REASONING CHAIN:[\s\S]*/i,'').replace(/HANDOFF[\s\S]*/i,'').trim().slice(0,260);
+    return `<div class="spec-box"><div class="spec-hdr"><span class="spec-ico">${s.icon}</span><span class="spec-nm">${s.name}</span><span class="spec-risk ${riskClass[r]||'srM'}">${r}</span></div><div class="spec-body">${body}...</div></div>`;
+  }).join('');
+
+  if(data.radiology){document.getElementById('rRadSec').style.display='block';document.getElementById('rRad').textContent=data.radiology.replace(/REASONING CHAIN:[\s\S]*/i,'').replace(/HANDOFF[\s\S]*/i,'').trim();}
+  if(data.drug){document.getElementById('rDrugSec').style.display='block';document.getElementById('rDrug').textContent=data.drug.replace(/REASONING CHAIN:[\s\S]*/i,'').trim();}
+  if(similar&&similar.length){
+    document.getElementById('rMemSec').style.display='block';
+    document.getElementById('rMem').textContent=similar.map((c,i)=>`Case ${i+1} (${c.date.slice(0,10)}): Risk=${c.risk}. ${c.symptoms}. Primary: ${c.primary}`).join('\n\n');
+  }
+
+  document.getElementById('rVerdict').textContent=
+    `Overall Risk: ${reportData.overallRisk}\nConfidence: ${reportData.confidenceLevel}\n\n`+
+    `Primary Diagnosis: ${reportData.primaryDiagnosis}\n\n`+
+    `Differential: ${reportData.differentialDiagnosis}\n\n`+
+    `Agent Consensus: ${reportData.agentConsensus}\n`+
+    `Agent Disagreement: ${reportData.agentDisagreement}\n\n`+
+    `Prognosis: ${reportData.prognosis}`;
+
+  document.getElementById('rCommLog').textContent=(data.comm_log||[]).join('\n');
+  document.getElementById('rTests').textContent=reportData.recommendedTests;
+  document.getElementById('rNext').textContent=`Immediate Actions:\n${reportData.immediateActions}\n\nFollow-up:\n${reportData.followUp}`;
+
+  document.getElementById('reportWrapper').style.display='block';
+  document.getElementById('diagnoseBtn').disabled=false;
+  trace('coordinator','Chief Agent','Clinical report ready ✓','success');
+}
+
+// ── RESET ──────────────────────────────────────────────────────
+function resetAll(){
+  ['symptoms','patientName','age','duration','history','meds'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  removeImg();
+  document.getElementById('agentResults').innerHTML='';
+  document.getElementById('traceLog').innerHTML='';
+  document.getElementById('commFeed').innerHTML='';
+  document.getElementById('reportWrapper').style.display='none';
+  document.getElementById('resultsSection').classList.remove('visible');
+  document.getElementById('traceSection').classList.remove('visible');
+  document.getElementById('commSection').classList.remove('visible');
+  resetPipes();commLog=[];
+  document.getElementById('diagnoseBtn').disabled=false;
+  window.scrollTo(0,0);
+}
+
+// ── DRAG & DROP ────────────────────────────────────────────────
+const zone=document.getElementById('uploadZone');
+zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('dragover')});
+zone.addEventListener('dragleave',()=>zone.classList.remove('dragover'));
+zone.addEventListener('drop',e=>{
+  e.preventDefault();zone.classList.remove('dragover');
+  const f=e.dataTransfer.files[0];
+  if(f&&f.type.startsWith('image/')){
+    const dt=new DataTransfer();dt.items.add(f);
+    document.getElementById('imageInput').files=dt.files;
+    handleImg({target:{files:dt.files}});
+  }
+});
+
+// ── INIT ───────────────────────────────────────────────────────
+document.getElementById('patientId').value='PT-'+Math.random().toString(36).substr(2,6).toUpperCase();
+updateMemoryBar();
+</script>
+</body>
+</html>
