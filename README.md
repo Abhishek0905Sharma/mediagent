@@ -4,7 +4,6 @@
 
 [![Python](https://img.shields.io/badge/Python-3.11-blue)](https://python.org)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115-green)](https://fastapi.tiangolo.com)
-[![Claude](https://img.shields.io/badge/Claude-Sonnet_4-purple)](https://anthropic.com)
 [![OpenFDA](https://img.shields.io/badge/OpenFDA-Live_API-orange)](https://open.fda.gov)
 [![PubMed](https://img.shields.io/badge/PubMed-Live_API-red)](https://pubmed.ncbi.nlm.nih.gov)
 
@@ -119,17 +118,6 @@ cd frontend && python -m http.server 3000
 # Visit http://localhost:3000
 ```
 
----
-
-## ☁️ Deploy to Railway (free)
-
-1. Push to GitHub
-2. Go to [railway.app](https://railway.app) → New Project → Deploy from GitHub
-3. Add environment variable: `ANTHROPIC_API_KEY=your_key`
-4. Deploy — live URL in 2 minutes
-
----
-
 ## 🔌 API reference
 
 ### `POST /api/diagnose`
@@ -161,7 +149,6 @@ Returns: full agent pipeline results + structured report JSON.
 ## 🛠️ Tech stack
 
 - **Backend**: Python 3.11, FastAPI, Uvicorn
-- **AI**: Anthropic Claude Sonnet (claude-sonnet-4-20250514)
 - **Real data**: OpenFDA API, PubMed E-utilities
 - **Frontend**: Vanilla JS, HTML5, CSS3 — zero framework dependencies
 - **Deploy**: Railway / Render / Heroku
